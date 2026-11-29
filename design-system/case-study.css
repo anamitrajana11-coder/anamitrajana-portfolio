@@ -955,6 +955,13 @@ img[src*="Brand-hyperlink-arrow"]:not(.cs-next-arrow) { display: none; }
    ========================================================================== */
 .section-49 { margin-top: 100px; }
 @media (min-width: 480px) and (max-width: 991px) { .section-35 { margin-top: 100px; } }
+/* Homepage section spacing (Anamitra, 2026-11-29): one gap between every
+   pair of sections, from the header to the footer, --ds-section-gap (100px
+   at every width; Webflow had anything from 60 to 140px). Each section takes it as its top margin and none below, so no two
+   margins collapse into a different size. */
+.ds-home .section-26 { margin-bottom: 0; }
+.ds-home .mid-body > section { margin-top: var(--ds-section-gap); margin-bottom: 0; }
+.ds-home .section-33 { margin-top: var(--ds-section-gap); }
 /* The visitor notes' intro sits 20px under its title at every width
    (Webflow only adds it from 1280px). */
 .flex-block-136 > .div-block-558 { margin-top: 20px; }
@@ -1103,10 +1110,10 @@ video.ds-card-video::-webkit-media-controls-start-playback-button { display: non
 /* The case studies' "Back to Selected works" card lands here
    (index.html#selected-works): an empty marker just before the works, so it
    works for the desktop grid and the phone list alike. */
-.ds-anchor { display: block; height: 0; scroll-margin-top: -60px; }
-/* It sits 100px above the "Selected works" heading (140px below 480px);
-   the negative margin lands the heading 40px from the top of the window. */
-@media (max-width: 479px) { .ds-anchor { scroll-margin-top: -100px; } }
+.ds-anchor { display: block; height: 0; scroll-margin-top: calc(40px - var(--ds-section-gap)); }
+/* It sits one section gap (--ds-section-gap) above the "Selected works"
+   heading; the negative margin lands the heading 40px from the top of the
+   window at every width. */
 /* Every line in a work card is 2px (--ds-card-border-width): the card's
    frame, the tags' frames, the line under the picture and the divider in
    the footer. */
