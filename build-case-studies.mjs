@@ -163,7 +163,7 @@ const caseStudies = [
     gridSections: ["Key design decisions"],
     gridPerRow: 1,
     heroImage: "assets/yanta/scheduler-hero.jpg",
-    thumbnail: "assets/yanta/scheduler-thumbnail.mp4",
+    thumbnail: "assets/yanta/scheduler-thumbnail.jpg", // a still since 2026-11-29 (was the .mp4, kept unused)
     tags: ["B2B", "SAAS", "LIVE"],
     summary: "Gantt-style planning board for bioprocess labs, so teams can plan runs, people and equipment in one place.",
     intro: { prefix: "Yanta", title: "Scheduler", text: ["Gantt-style planning board for bioprocess labs, so teams can plan runs, people and equipment in one place."] },
