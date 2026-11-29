@@ -266,7 +266,7 @@ Everything on a page lines up on two edges: the logo's left edge and the same di
 `layout.css` holds the fixes for the menu and footer, and the site's scrollbar, and is linked from every page; the section-level ones are in `case-study.css`. The bodies of the five older case studies (Webflow exports) were left as they are; some of their inner blocks keep their own insets.
 
 ### Homepage section spacing (`case-study.css`, 2026-11-29)
-Every gap between the homepage's sections is the same, from the header to the footer: header → intro → Selected works → What others think → Lab canvas → footer. The size is `--ds-section-gap`: 100px at every width (160px was tried). Each section takes it as its top margin and none below (`.ds-home`, the class on the homepage's `<body>`), so Webflow's mixed margins (60 to 140px) no longer collapse into different sizes. The "Back to Selected works" anchor follows it (`scroll-margin-top: calc(40px - var(--ds-section-gap))`), so the heading still lands 40px from the top of the window.
+Every gap between the homepage's sections is the same, from the header to the footer: header → intro → Selected works → What others think → Lab canvas → footer. The size is `--ds-section-gap`: 120px at every width (160px and 100px were tried). Each section takes it as its top margin and none below (`.ds-home`, the class on the homepage's `<body>`), so Webflow's mixed margins (60 to 140px) no longer collapse into different sizes. The "Back to Selected works" anchor follows it (`scroll-margin-top: calc(40px - var(--ds-section-gap))`), so the heading still lands 40px from the top of the window.
 
 ### Active-page indicator (`bottom-bubble`)
 A `40px × 3px` white pill under the active nav item.

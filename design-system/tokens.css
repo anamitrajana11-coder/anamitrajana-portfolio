@@ -208,7 +208,7 @@
   --ds-card-radius: var(--ds-radius-8);       /* every card on the site (see "Cards" in layout.css) */
   --ds-card-border-width: 2px;                /* every line in a work card: its frame, the line under the picture, the footer divider, the tags */
   --ds-card-grid-column-gap: 24px;            /* between the work cards side by side in a row, homepage and All works (Anamitra, 2026-11-29; Webflow had 60px, 30px below 1280px) */
-  --ds-section-gap: 100px;                    /* between the homepage's sections, header to footer, all the same at every width (Anamitra, 2026-11-29; Webflow had 60–140px; 160px was tried) */
+  --ds-section-gap: 120px;                    /* between the homepage's sections, header to footer, all the same at every width (Anamitra, 2026-11-29; Webflow had 60–140px; 160px and 100px were tried) */
   --ds-card-grid-row-gap: 60px;               /* between one row of work cards and the next, and from "Selected works" to the first row: always the same (Anamitra, 2026-11-29); 50px below 1280px, see the end of this file */
   --ds-media-radius: var(--ds-radius-8);      /* pictures and videos in the case studies */
 

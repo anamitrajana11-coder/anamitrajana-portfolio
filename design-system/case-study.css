@@ -956,7 +956,7 @@ img[src*="Brand-hyperlink-arrow"]:not(.cs-next-arrow) { display: none; }
 .section-49 { margin-top: 100px; }
 @media (min-width: 480px) and (max-width: 991px) { .section-35 { margin-top: 100px; } }
 /* Homepage section spacing (Anamitra, 2026-11-29): one gap between every
-   pair of sections, from the header to the footer, --ds-section-gap (100px
+   pair of sections, from the header to the footer, --ds-section-gap (120px
    at every width; Webflow had anything from 60 to 140px). Each section takes it as its top margin and none below, so no two
    margins collapse into a different size. */
 .ds-home .section-26 { margin-bottom: 0; }
