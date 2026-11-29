@@ -125,7 +125,8 @@
    Secondary: a ghost. A 1.5px outline (the standard button border, the same
    weight as the primary's) with no fill; on hover the
    outline brightens and a faint fill comes in. Nothing moves. In the top
-   menu the current page keeps the hover look.
+   menu the current page keeps the hover look, and so does the chosen
+   filter on All works (aria-pressed="true").
    -------------------------------------------------------------------------- */
 .ds-btn--secondary {
   /* The border comes out of the padding (for the primary too), so every
@@ -137,7 +138,8 @@
 }
 .ds-btn--secondary:hover,
 .ds-btn--secondary.w--current,
-.ds-btn--secondary[aria-current="page"] {
+.ds-btn--secondary[aria-current="page"],
+.ds-btn--secondary[aria-pressed="true"] {
   background-color: var(--ds-btn-secondary-fill-hover);
   border-color: var(--ds-btn-secondary-border-hover);
 }

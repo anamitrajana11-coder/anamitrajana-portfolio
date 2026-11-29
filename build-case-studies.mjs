@@ -118,7 +118,7 @@ const caseStudies = [
     gridSections: ["Key design decisions"],
     heroImage: "assets/yanta/ask-ai-hero.jpg",
     thumbnail: "assets/yanta/ask-ai-thumbnail.mp4",
-    tags: ["PRODUCT", "B2B", "AI"],
+    tags: ["B2B", "SAAS", "AI", "LIVE"],
     summary: "AI assistant for Yanta’s analysis notebook, so scientists can query and chart their data without writing a line of SQL.",
     intro: { prefix: "Yanta", title: "Ask AI", text: ["AI assistant for Yanta’s analysis notebook, so scientists can query and chart their data without writing a line of SQL."] },
     impact: "V0 testing –",
@@ -134,7 +134,7 @@ const caseStudies = [
     gridPerRow: 1,
     heroImage: "assets/yanta/data-transformer-hero.jpg",
     thumbnail: "assets/yanta/data-transformer-thumbnail.jpg",
-    tags: ["PRODUCT", "B2B", "AI"],
+    tags: ["B2B", "SAAS", "AI", "LIVE"],
     summary: "Automated mapping of raw instrument data into Yanta, with scientists keeping the final say on every import.",
     intro: { prefix: "Yanta", title: "Data Transformer", text: ["Automated mapping of raw instrument data into Yanta, with scientists keeping the final say on every import."] },
     impact: "V1 testing –",
@@ -145,7 +145,7 @@ const caseStudies = [
     slug: "yanta-identity",
     source: "cs-01-identity-brand-website-design-system.md",
     shortName: "Identity, website & design system",
-    tags: ["PRODUCT", "BRAND/WEB", "DESIGN SYSTEM"],
+    tags: ["DESIGN SYSTEM", "LIVE"],
     summary: "Building a cohesive visual system across Yanta’s brand, website, and UI component library to anchor 0→1 growth.",
     intro: { title: "Identity, website & design system", text: ["Shaping Yanta’s brand, website, and design system as one, creating a recognizable identity that holds together across every touchpoint."] },
     impact: "Shipped in three weeks:",
@@ -164,7 +164,7 @@ const caseStudies = [
     gridPerRow: 1,
     heroImage: "assets/yanta/scheduler-hero.jpg",
     thumbnail: "assets/yanta/scheduler-thumbnail.mp4",
-    tags: ["PRODUCT", "B2B", "SAAS/WEB"],
+    tags: ["B2B", "SAAS", "LIVE"],
     summary: "Gantt-style planning board for bioprocess labs, so teams can plan runs, people and equipment in one place.",
     intro: { prefix: "Yanta", title: "Scheduler", text: ["Gantt-style planning board for bioprocess labs, so teams can plan runs, people and equipment in one place."] },
     impact: "V1 testing –",
@@ -715,10 +715,15 @@ function cardVisual(study, mobile) {
 }
 
 function desktopCard(study) {
-  const tags = study.tags.map((t) => `<div class="v25-b1 interaction-tag light"> ${escapeHtml(t)} </div>`).join("");
+  // Tags sit under the picture, above the summary, all in the grey tag style
+  // (Anamitra, 2026-11-29; they were over the picture, the client in its
+  // orange frame). Order: client, market (B2B / B2C), platform (SaaS /
+  // Mobile), AI, discipline (Design system, UX research, Service design),
+  // then Live for shipped work; no other statuses.
+  const tags = ["Boston Bioprocess", ...study.tags].map((t) => `<div class="v25-b1 interaction-tag light"> ${escapeHtml(t.toUpperCase())} </div>`).join("");
   // A word joiner after each hyphen keeps "UX-Lite" from breaking across lines.
   const highlight = escapeHtml(study.highlight).replace(/-/g, "-&#8288;");
-  return `<div class="w-layout-vflex new-project-card"><a href="${study.slug}.html" class="link-block-13 w-inline-block"><div class="div-block-557-copy"><div class="div-block-583">${cardVisual(study, false)}</div><div class="div-block-578"><div class="v25-b1 interaction-tag-client light"> BOSTON BIOPROCESS · YANTA </div></div><div class="div-block-566"><div class="work-tags-flex-block">${tags}</div></div></div><div class="div-block-579"><div class="div-block-581"><p class="ms-body-text-1 ocp75">${escapeHtml(study.summary)}</p></div><div class="div-block-580"></div><div class="div-block-582"><p class="ms-body-text-1"><span class="opc-75">${escapeHtml(study.impact)}</span> <span class="text-span-1050">${highlight}</span></p></div></div></a></div>`;
+  return `<div class="w-layout-vflex new-project-card"><a href="${study.slug}.html" class="link-block-13 w-inline-block"><div class="div-block-557-copy"><div class="div-block-583">${cardVisual(study, false)}</div><div class="div-block-578"></div></div><div class="div-block-579"><div class="div-block-581"><div class="ds-card-tags">${tags}</div><p class="ms-body-text-1 ocp75">${escapeHtml(study.summary)}</p></div><div class="div-block-580"></div><div class="div-block-582"><p class="ms-body-text-1"><span class="opc-75">${escapeHtml(study.impact)}</span> <span class="text-span-1050">${highlight}</span></p></div></div></a></div>`;
 }
 
 function mobileCard(study) {

@@ -1012,10 +1012,15 @@ img[src*="Brand-hyperlink-arrow"]:not(.cs-next-arrow) { display: none; }
 }
 /* Webflow gives the title row (.flex-block-78) auto margins, and on phones
    20px under it; inside the heading row either would move the title off the
-   button's centre line, so the row drops them and the 20px moves to the
-   heading row as a whole. */
+   button's centre line, so the row drops them. On phones the list's own 20px
+   gap is then the space from "Selected works" to the first card, the same as
+   between cards (Anamitra, 2026-11-29: "make sure this gap is always same";
+   the heading row had another 20px, making it 40px). */
 .ds-section-head > .flex-block-78 { margin-top: 0; margin-bottom: 0; }
-@media (max-width: 479px) { .section-35 .ds-section-head { margin-bottom: 20px; } }
+/* 768–991px the list's projects have no frame, and each ends 100px below
+   its Showcase button (Webflow); the heading row keeps the same 100px above
+   the first project, which otherwise sat right under it. */
+@media (min-width: 768px) and (max-width: 991px) { .section-35 .ds-section-head { margin-bottom: 100px; } }
 
 /* ==========================================================================
    All works (works.html)
@@ -1030,6 +1035,22 @@ img[src*="Brand-hyperlink-arrow"]:not(.cs-next-arrow) { display: none; }
 .ds-works-head .v25-title-text { margin: 0; }
 .section-49.ds-works { margin-top: 0; }
 .section-35.ds-works-list { margin-top: 20px; }
+/* Filters under the title (work-filters.js; Anamitra, 2026-11-29): small
+   secondary buttons, one per card tag, in three groups split by short
+   rounded dividers (market, platform, focus), each with its count in 50%
+   white; the chosen one keeps the pressed look (buttons.css). The row wraps;
+   on phones it stays one line and scrolls sideways. Filtered-out cards and
+   list items are hidden (.is-filtered-out). */
+.ds-work-filters { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-top: 32px; }
+.ds-work-filters:empty { display: none; }
+.ds-work-filters__sep { flex: none; width: var(--ds-border-divider-width); height: 18px; margin: 0 6px; border-radius: 999px; background: var(--ds-color-border-divider); }
+.ds-work-filters__count { margin-left: 6px; color: var(--ds-color-text-tertiary); }
+@media (max-width: 767px) {
+  .ds-work-filters { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; margin: 24px -4px 0; padding: 4px; }
+  .ds-work-filters::-webkit-scrollbar { display: none; }
+}
+.is-filtered-out { display: none !important; }
+.ds-visually-hidden { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
 
 .ds-card-visual {
   position: relative;
@@ -1104,6 +1125,20 @@ video.ds-card-video::-webkit-media-controls-start-playback-button { display: non
 .new-project-card .div-block-583 > video { border-radius: 0; }
 .new-project-card .div-block-579 { align-items: center; gap: 20px; padding: 20px; }
 .new-project-card .div-block-580 { align-self: stretch; flex: none; width: var(--ds-card-border-width); }
+/* Tags under the picture (Anamitra, 2026-11-29): the card's tags and its
+   client, all in the grey tag style, in a wrapping row above the summary
+   (they sat over the picture, the client in its orange frame). */
+.new-project-card .div-block-581 { display: flex; flex-direction: column; align-items: flex-start; gap: 16px; }
+.ds-card-tags { display: flex; flex-wrap: wrap; gap: 8px; }
+.ds-card-tags .interaction-tag { position: static; margin: 0; }
+/* Work cards side by side (Webflow .grid-10, homepage and All works) sit
+   24px apart (--ds-card-grid-column-gap), so the cards grow into the room;
+   their pictures keep 3:2. The space between rows (60px, 50px below 1280px)
+   is also the space from the homepage's "Selected works" row to the first
+   cards (--ds-card-grid-row-gap), so the two always match (Webflow had 40px
+   there below 1280px). */
+.grid-10 { column-gap: var(--ds-card-grid-column-gap); row-gap: var(--ds-card-grid-row-gap); }
+.ds-section-head + .grid-10 { margin-top: var(--ds-card-grid-row-gap); }
 
 /* ==========================================================================
    Homepage — "Hover to reveal" spotlight (Webflow .spotlight1_*)

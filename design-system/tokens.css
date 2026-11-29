@@ -207,6 +207,8 @@
   /* Cards, pictures and videos */
   --ds-card-radius: var(--ds-radius-8);       /* every card on the site (see "Cards" in layout.css) */
   --ds-card-border-width: 2px;                /* every line in a work card: its frame, the line under the picture, the footer divider, the tags */
+  --ds-card-grid-column-gap: 24px;            /* between the work cards side by side in a row, homepage and All works (Anamitra, 2026-11-29; Webflow had 60px, 30px below 1280px) */
+  --ds-card-grid-row-gap: 60px;               /* between one row of work cards and the next, and from "Selected works" to the first row: always the same (Anamitra, 2026-11-29); 50px below 1280px, see the end of this file */
   --ds-media-radius: var(--ds-radius-8);      /* pictures and videos in the case studies */
 
   /* Section heading arrow (the orange pixel arrow after a title or label) */
@@ -280,6 +282,10 @@
    and turned down), by the same rule: 2px on standard screens, 1.5px on 2x
    and sharper. */
 @media (min-resolution: 2dppx) { :root { --ds-border-divider-width: 1.5px; } }
+
+/* The work cards' row spacing is 50px below 1280px (Webflow's value there),
+   for the rows and for the space under "Selected works" alike. */
+@media (max-width: 1279px) { :root { --ds-card-grid-row-gap: 50px; } }
 
 /* Text sizes on phones: each role's size becomes its -phone size, so
    every rule that uses the role follows without a media query of its own. */
