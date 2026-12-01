@@ -1136,11 +1136,16 @@ video.ds-card-video::-webkit-media-controls-start-playback-button { display: non
    client, all in the grey tag style, in a wrapping row above the summary
    (they sat over the picture, the client in its orange frame). */
 .new-project-card .div-block-581 { display: flex; flex-direction: column; align-items: flex-start; gap: 16px; }
+/* The footer splits 70 / 30 (Anamitra, 2026-11-30): tags and summary on the
+   left, the result on the right, sharing the room left after the padding,
+   the gaps and the divider (Webflow: 65% / 35%). */
+.new-project-card .div-block-581 { width: 70%; }
+.new-project-card .div-block-582 { width: 30%; }
 .ds-card-tags { display: flex; flex-wrap: wrap; gap: 8px; }
 .ds-card-tags .interaction-tag { position: static; margin: 0; }
 /* Work cards side by side (Webflow .grid-10, homepage and All works) sit
    24px apart (--ds-card-grid-column-gap), so the cards grow into the room;
-   their pictures keep 3:2. The space between rows (60px, 50px below 1280px)
+   their pictures keep 3:2. The space between rows (80px, 70px below 1280px)
    is also the space from the homepage's "Selected works" row to the first
    cards (--ds-card-grid-row-gap), so the two always match (Webflow had 40px
    there below 1280px). */
