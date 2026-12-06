@@ -880,10 +880,11 @@ img[src*="Brand-hyperlink-arrow"]:not(.cs-next-arrow) { display: none; }
    "Available for work" pill (Webflow .flex-block-106, its pulsing dot
    unchanged). The block keeps Webflow's 500px width.
    ========================================================================== */
-/* 20px between the headline, line and pill at every width (Webflow
-   tightens .div-block-448 to 10px below 1280px). */
+/* 20px between the headline and the line at every width (Webflow tightens
+   .div-block-448 to 10px below 1280px); 24px from the line down to the pill
+   and contact buttons (Anamitra, 2026-12-06; was 20px). */
 .ds-hero .div-block-448 { gap: 20px; }
-.ds-hero-badge { margin-top: 0; align-items: center; flex-wrap: wrap; gap: var(--ds-btn-row-gap); }
+.ds-hero-badge { margin-top: 4px; align-items: center; flex-wrap: wrap; gap: var(--ds-btn-row-gap); }
 /* The pill is 40px tall (Webflow: 37px), the height of the contact buttons
    beside it. */
 .ds-hero-badge .flex-block-105 { padding-top: 7.5px; padding-bottom: 7.5px; }
