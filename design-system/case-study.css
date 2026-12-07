@@ -136,6 +136,32 @@
   height: auto;
   aspect-ratio: 1440 / 582;
   object-fit: cover;
+  margin-bottom: 0;
+}
+/* The hero's box hugs its picture or video (Anamitra, 2026-12-06). From
+   1280px Webflow gives the box (.div-block-474) a fixed 75% of the window's
+   height (75svh) inside a header that hides what spills out (.tmf-header),
+   so on wide, short windows the picture was cut off at the bottom, and on
+   tall ones an empty band opened under it. The still hero also drops the
+   10px Webflow puts under every picture, so the space under the hero is the
+   overview's 60px on every page. */
+.div-block-474:has(> .cs-hero-media) { height: auto; }
+/* The older studies' heroes do the same: every picture keeps its own shape,
+   whole, and its box hugs it, at every width (2026-12-06). Webflow had:
+   Featurely and Red Lab (.image-182), a 75svh box from 1280px, a -20px top
+   margin cut off by the header below that, and a 200px-tall crop on phones;
+   TMF 2 (.image-288), a fixed height (35vw, 75svh from 1280px, 50vw on
+   phones) cropped to fit, so a third of the illustration could go missing;
+   TMF 1, its laptop and phone GIFs (.div-block-455 / -456, 1080 × 580 and
+   440 × 580) as backgrounds in fixed-height boxes (45vw, 75svh, 40vw).
+   None carries the 10px Webflow puts under a picture. Crayon already fit. */
+.div-block-474:has(> .image-182),
+.div-block-474:has(> .image-288) { height: auto; }
+.image-182,
+.image-288 { height: auto; object-fit: fill; margin-top: 0; margin-bottom: 0; }
+.div-block-455 { height: auto; aspect-ratio: 1080 / 580; }
+@media screen and (min-width: 1280px) {
+  .div-block-456 { height: auto; aspect-ratio: 440 / 580; }
 }
 .cs-hero-video:focus-visible,
 .cs-figure-video:focus-visible { outline: 2px solid var(--ds-color-focus-ring); outline-offset: 4px; }
@@ -692,6 +718,180 @@ ol.cs-list li::before {
   color: var(--ds-color-text-accent);
 }
 
+/* Change cards (a "| a | b |" table in a draft: Ask AI's "Workspace
+   Experience Evolution", option C from Anamitra's canvas, 2026-12-07). Each
+   card: a small drawing of the new design, an orange number and the area
+   (Overline lettering at 12px), a Cabin headline, the redesign in Body 2
+   and what it replaced at the foot (four cards since
+   Anamitra removed Schema, same day). Laid out by the width they get: all
+   in one row from 880px, two by two from 440px, stacked below that. */
+.cs-changes { container-type: inline-size; margin-top: 40px; }
+.cs-section h2 + .cs-changes { margin-top: 0; }
+.cs-changes + * { margin-top: 40px; }
+.cs-changes-grid { display: grid; grid-template-columns: minmax(0, 1fr); gap: 16px; }
+.cs-change {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  padding: 16px;
+  background: var(--ds-color-surface-card);
+  border: 1px solid var(--ds-color-border-subtle);
+  border-radius: var(--ds-card-radius);
+}
+.cs-change-text { display: flex; flex-direction: column; gap: 10px; flex: 1; min-width: 0; }
+.cs-section .cs-change .cs-change-label,
+.cs-section .cs-change .cs-change-before-label {
+  display: flex;
+  gap: 10px;
+  margin: 0;
+  font-family: var(--ds-type-overline-font);
+  font-size: var(--ds-font-size-12);
+  line-height: 18px;
+  font-weight: var(--ds-type-overline-weight);
+  letter-spacing: var(--ds-type-overline-letter-spacing);
+  text-transform: uppercase;
+  color: var(--ds-type-overline-color);
+}
+.cs-change-number { color: var(--ds-color-text-accent); }
+.cs-section .cs-change h3 {
+  margin: 0;
+  font-size: var(--ds-font-size-20);
+  line-height: 1.25;
+}
+.cs-section .cs-change p.cs-change-now,
+.cs-section .cs-change p.cs-change-was {
+  margin: 0;
+  font-family: var(--ds-type-body-2-font);
+  font-size: var(--ds-type-body-2-size);
+  line-height: var(--ds-type-body-2-line-height);
+  color: var(--ds-type-body-2-color);
+}
+/* What the change replaced, pinned to the foot of the card so these line up
+   across a row (the redesign above takes the spare room): "Instead of" in
+   the area's Overline lettering, then a small V1 badge and the early
+   prototype crossed out in 50% white (Anamitra, 2026-12-07; was the crossed-
+   out line alone, right under the redesign, which readers couldn't place). */
+.cs-change-before {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;   /* "Instead of" to the V1 line (Anamitra, 2026-12-07; was 4px) */
+  margin-top: auto;
+  padding-top: 12px;
+  border-top: 1px solid var(--ds-color-border-subtle);
+}
+.cs-section .cs-change p.cs-change-was {
+  color: var(--ds-color-text-tertiary);
+}
+/* Version badges: V2 before the redesign, V1 before the early prototype,
+   both muted (Anamitra, 2026-12-07). V1 is not crossed out: it says which
+   version the line is. Each sits in its line like a word, so a second line
+   runs back under it (was set apart, with the text indented past it). */
+.cs-change-badge {
+  display: inline-block;
+  margin-right: 8px;
+  white-space: nowrap;
+  padding: 0 5px;
+  font-family: var(--ds-font-family-mono);
+  font-size: var(--ds-font-size-12);
+  font-weight: var(--ds-font-weight-medium);
+  line-height: 16px;
+  letter-spacing: .5px;
+  color: var(--ds-color-text-muted);
+  border: 1px solid var(--ds-color-border-default);
+  border-radius: var(--ds-radius-4);
+}
+@container (min-width: 440px) {
+  .cs-changes-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+@container (min-width: 880px) {
+  .cs-changes-grid { grid-template-columns: none; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); }
+}
+/* Card row: a `cardSections` section's list as the same cards, text only
+   (an orange number, a Cabin headline, Body 2), all in one row from 640px
+   and stacked below that, never two and one (Ask AI's "What I Would Do
+   Differently", Anamitra, 2026-12-07). */
+@container (min-width: 440px) {
+  .cs-changes--row .cs-changes-grid { grid-template-columns: minmax(0, 1fr); }
+}
+@container (min-width: 640px) {
+  .cs-changes--row .cs-changes-grid { grid-template-columns: none; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); }
+}
+
+/* The drawings: grey strokes and fills, the new part in orange. */
+.cs-change-sketch {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  height: 128px;
+  box-sizing: border-box;
+  padding: 10px 12px;
+  overflow: hidden;
+  background: var(--ds-color-surface-floating);
+  border: 1px solid var(--ds-color-border-subtle);
+  border-radius: var(--ds-radius-6);
+  font-family: var(--ds-font-family-mono);
+  font-size: 10px;
+  line-height: 14px;
+  color: var(--ds-color-text-tertiary);
+  white-space: nowrap;
+}
+.cs-change-sketch i { display: block; }
+.cs-change-sketch svg { display: block; flex: none; }
+.cs-sk-strong { color: var(--ds-color-text-primary); }
+.cs-sk-on { color: var(--ds-color-text-accent); }
+.cs-sk-bar { width: var(--w, 100%); height: 10px; border-radius: var(--ds-radius-2); background: var(--ds-color-white-a10); }
+.cs-sk-line { width: var(--w, 100%); height: 5px; border-radius: 1px; background: var(--ds-color-white-a14); }
+/* 01, side panel: the workbook, a drag handle, the panel. */
+.cs-change-sketch--side-panel { flex-direction: row; padding: 12px; }
+.cs-sk-canvas { flex: 1; display: flex; flex-direction: column; gap: 6px; min-width: 0; }
+.cs-sk-block { height: 34px; border-radius: 3px; background: var(--ds-color-white-a5); border: 1px solid var(--ds-color-white-a10); }
+.cs-sk-handle { align-self: center; width: 2px; height: 26px; border-radius: 1px; background: var(--ds-color-orange-500); }
+.cs-sk-panel { display: flex; flex-direction: column; gap: 5px; width: 60px; padding: 6px; box-sizing: border-box; border: 1px solid var(--ds-color-orange-500); border-radius: var(--ds-radius-4); }
+.cs-sk-panel span { margin-top: auto; font-size: 8px; line-height: 10px; color: var(--ds-color-text-accent); }
+/* 02, steps: two done, one under way. */
+.cs-change-sketch--steps { justify-content: center; gap: 10px; padding: 14px 12px; }
+.cs-sk-step { display: flex; align-items: center; gap: 8px; }
+.cs-sk-step svg { width: 12px; height: 12px; }
+/* 03, chart first: the chart, the query card, the folded steps. */
+.cs-sk-chart { height: 54px; box-sizing: border-box; padding: 4px 6px; border: 1px solid var(--ds-color-white-a14); border-radius: var(--ds-radius-4); color: var(--ds-color-orange-500); }
+.cs-sk-chart svg { width: 100%; height: 100%; }
+.cs-sk-query { display: flex; flex-direction: column; gap: 3px; height: 22px; box-sizing: border-box; padding: 5px 6px; border: 1px solid var(--ds-color-white-a14); border-radius: var(--ds-radius-4); }
+.cs-sk-query .cs-sk-line { height: 4px; }
+/* 04, add to workbook: the button, two cells, the new cell. */
+.cs-change-sketch--add-to-workbook { font-size: 9px; line-height: 12px; }
+.cs-sk-pill { align-self: flex-end; padding: 2px 8px; border: 1px solid var(--ds-color-orange-500); border-radius: var(--ds-radius-pill); color: var(--ds-color-text-accent); }
+.cs-sk-cell { height: 18px; box-sizing: border-box; border: 1px solid var(--ds-color-white-a14); border-radius: 3px; }
+.cs-sk-cell--new { height: 26px; padding: 6px; border-color: var(--ds-color-orange-500); background: color-mix(in srgb, var(--ds-color-orange-500) 8%, transparent); color: var(--ds-color-text-accent); }
+/* Future Design Directions (Ask AI, 2026-12-07). Agents: Ask AI (orange)
+   handing four tasks to agents, joined by grey lines; two at work (white,
+   orange spinner), one done, one queued (dimmed). */
+.cs-change-sketch--agents { flex-direction: row; align-items: center; gap: 0; container-type: inline-size; }
+.cs-sk-hub { flex: none; display: flex; flex-direction: column; align-items: center; gap: 4px; padding: 8px 6px; border: 1px solid var(--ds-color-orange-500); border-radius: var(--ds-radius-4); color: var(--ds-color-text-accent); }
+.cs-sk-hub svg { width: 14px; height: 14px; }
+.cs-sk-link { flex: none; width: 12px; height: 1px; background: var(--ds-color-white-a14); }
+.cs-sk-agents { position: relative; flex: 1; display: flex; flex-direction: column; gap: 6px; min-width: 0; padding-left: 12px; }
+.cs-sk-agents::before { content: ""; position: absolute; left: 0; top: 9px; bottom: 9px; width: 1px; background: var(--ds-color-white-a14); }
+.cs-sk-agent { position: relative; display: flex; align-items: center; gap: 6px; height: 18px; min-width: 0; }
+.cs-sk-agent::before { content: ""; position: absolute; left: -12px; top: 50%; width: 8px; height: 1px; background: var(--ds-color-white-a14); }
+.cs-sk-agent svg { width: 12px; height: 12px; }
+.cs-sk-agent b { font-weight: inherit; overflow: hidden; text-overflow: ellipsis; }
+.cs-sk-agent span { margin-left: auto; padding-left: 6px; color: var(--ds-color-text-tertiary); }
+.cs-sk-todo { opacity: .6; }
+/* A narrow drawing (two cards side by side around 540px) keeps the agents'
+   names and drops their status words. */
+@container (max-width: 250px) { .cs-sk-agent span { display: none; } }
+/* Narrower still (around 520px), Ask AI is its spark alone. */
+@container (max-width: 180px) { .cs-sk-hub span { display: none; } }
+/* Provenance: three workbook blocks, each with its badge: Recommended in
+   orange (the assistant's), User Modified in grey, Verified in the status
+   green. */
+.cs-change-sketch--provenance { justify-content: center; }
+.cs-sk-row { display: flex; align-items: center; justify-content: space-between; gap: 8px; height: 28px; padding: 0 8px; box-sizing: border-box; border: 1px solid var(--ds-color-white-a14); border-radius: 3px; }
+.cs-sk-row > span { min-width: 0; overflow: hidden; text-overflow: ellipsis; }
+.cs-sk-badge { flex: none; padding: 1px 6px; font-size: 9px; line-height: 12px; font-weight: inherit; border: 1px solid var(--ds-color-white-a14); border-radius: var(--ds-radius-pill); }
+.cs-sk-badge--ai { border-color: var(--ds-color-orange-500); color: var(--ds-color-text-accent); }
+.cs-sk-badge--ok { border-color: color-mix(in srgb, var(--ds-color-text-success) 60%, transparent); color: var(--ds-color-text-success); }
+
 /* ------------------------------------------------------------------
    6. Credits + next case study
    ------------------------------------------------------------------ */
@@ -742,6 +942,10 @@ ol.cs-list li::before {
 /* On the older pages the cards follow the Webflow "Let's talk" box, whose
    160px gap to the footer would otherwise sit between them. */
 .section-37:has(+ .cs-pager) { margin-bottom: 0; }
+/* 100px between the end cards and the footer at every width (Anamitra,
+   2026-12-07). Webflow gives .section-36 this margin only from 1280px and
+   on phones, so from 480 to 1279px the cards sat right on the footer. */
+.section-36 { margin-bottom: 100px; }
 .cs-next--back .cs-next-arrow { transform: scaleX(-1); }
 
 /* ------------------------------------------------------------------
@@ -993,6 +1197,11 @@ img[src*="Brand-hyperlink-arrow"]:not(.cs-next-arrow) { display: none; }
      both edges, beside a body that keeps to them. */
   .section-36:not(.cs) > .section-37,
   .section-36:not(.cs) > .cs-pager { margin-left: 10px; margin-right: 10px; }
+  /* Older case studies' heroes: TMF 1's pair of GIFs (.div-block-457) and
+     Crayon's picture sat 10px outside both edges (TMF 1 had the 10px
+     margins on phones only, Crayon none), unlike the other heroes. */
+  .tmf-header > .div-block-457,
+  .tmf-header > div:has(> .image-301) { margin-left: 10px; margin-right: 10px; }
 }
 /* Homepage, "What others think" on phones: Webflow narrows the one column
    to .75fr and centres it, which left the title and the cards 9px inside
@@ -1043,6 +1252,10 @@ img[src*="Brand-hyperlink-arrow"]:not(.cs-next-arrow) { display: none; }
 .ds-works-head .v25-title-text { margin: 0; }
 .section-49.ds-works { margin-top: 0; }
 .section-35.ds-works-list { margin-top: 20px; }
+/* Phones: 100px between the last framed card and the footer, as at every
+   other width (Anamitra, 2026-12-07; the card's frame sat on the footer).
+   From 768px the last picture's own 100px bottom margin gives it. */
+@media (max-width: 767px) { .section-35.ds-works-list { margin-bottom: 100px; } }
 /* Filters under the title (work-filters.js; Anamitra, 2026-11-29): small
    secondary buttons, one per card tag, in three groups split by short
    rounded dividers (market, platform, focus), each with its count in 50%

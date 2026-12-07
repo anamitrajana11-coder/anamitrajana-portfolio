@@ -116,6 +116,7 @@ const caseStudies = [
     nextName: "Ask AI / QueryBot",
     leadCards: ["Problem", "Approach", "Impact"],
     gridSections: ["Key design decisions"],
+    cardSections: ["What I Would Do Differently"],
     heroImage: "assets/yanta/ask-ai-hero.jpg",
     thumbnail: "assets/yanta/ask-ai-thumbnail.mp4",
     tags: ["B2B", "SAAS", "AI", "LIVE"],
@@ -198,6 +199,9 @@ const tocLabels = {
   "The first surface of a product-wide assistant": "A product-wide assistant",
   "Nothing touches the workbook until you say so": "Nothing touches the workbook",
   "Make the model and the budget legible": "Legible model and budget",
+  "Model Selection & Usage Limit Controls": "Model and usage limits",
+  "Designing for User Trust & System Transparency": "Trust and transparency",
+  'Progressive Disclosure: The "Worked Through the Data" Pattern': "Progressive disclosure",
 };
 
 // With --drafts, the unpublished studies join the published ones (after them,
@@ -271,13 +275,21 @@ function parseDraft(file) {
 
   // Paragraphs are blocks of consecutive non-empty lines, except that the
   // TL;DR lines, figure lines and headings always stand on their own.
-  // Consecutive "* item" or "1. item" lines make a list.
+  // Consecutive "* item" or "1. item" lines make a list, and consecutive
+  // "| a | b |" lines a table: its first row the column names, a "|---|"
+  // row under them, then one row per line.
   const lines = parts[1].split("\n").map((line) => line.trim());
   let paragraph = [];
   let list = null;
+  let table = null;
   let section = null;
 
   const flush = () => {
+    if (table) {
+      if (section && table.head) section.blocks.push(table);
+      else warnings.push("a table before the first section was skipped");
+      table = null;
+    }
     if (list) {
       if (section) section.blocks.push(list);
       else warnings.push("a list before the first section was skipped");
@@ -296,8 +308,17 @@ function parseDraft(file) {
   };
 
   for (const line of lines) {
+    if (table && !line.startsWith("|")) flush();
     if (!line) { flush(); continue; }
     if (line.startsWith(">")) { flush(); continue; }
+    if (line.startsWith("|")) {
+      if (!table) { flush(); table = { type: "table", head: null, rows: [] }; }
+      const cells = line.replace(/^\||\|$/g, "").split("|").map((cell) => cell.trim());
+      if (cells.every((cell) => /^:?-+:?$/.test(cell))) continue;
+      if (!table.head) table.head = cells;
+      else table.rows.push(cells);
+      continue;
+    }
 
     let match;
     if ((match = line.match(/^#\s+(.+)$/))) {
@@ -621,6 +642,61 @@ function renderPager(study) {
     + `<a class="cs-next" href="${next.slug}.html"><span><span class="cs-tag">Next case study</span><span class="cs-next-title">${escapeHtml(next.nextName || next.shortName)}</span></span><img class="cs-next-arrow" src="${arrow}" loading="lazy" alt=""/></a></nav>`;
 }
 
+// Change cards (a "| a | b |" table in a draft: Ask AI's "Workspace
+// Experience Evolution", option C from Anamitra's canvas, 2026-12-07). One
+// card per row: a small drawing of the new design, a number and area, a
+// short headline, the redesign, and the early prototype crossed out under
+// it. All cards share one row on wide screens. Columns are found by name: Sketch (a key from `changeSketches`), Area,
+// Headline, Redesigned, Early prototype. The drawings are decoration (the
+// text says it all), so screen readers skip them.
+const checkIcon = '<svg viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="6" cy="6" r="5"/><path d="M3.8 6.2l1.5 1.5 2.9-3"/></svg>';
+const spinIcon = '<svg class="cs-sk-on" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M6 1a5 5 0 1 1-5 5"/></svg>';
+const sparkIcon = '<svg viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.2" stroke-linejoin="round"><path d="M6 1l1.1 3.9L11 6 7.1 7.1 6 11 4.9 7.1 1 6l3.9-1.1z"/></svg>';
+const todoIcon = '<svg viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.5" stroke-dasharray="2 2"><circle cx="6" cy="6" r="5"/></svg>';
+const changeSketches = {
+  "side-panel": '<div class="cs-sk-canvas"><i class="cs-sk-bar"></i><i class="cs-sk-bar" style="--w:80%"></i><i class="cs-sk-block"></i><i class="cs-sk-bar" style="--w:60%"></i></div>'
+    + '<i class="cs-sk-handle"></i>'
+    + '<div class="cs-sk-panel"><i class="cs-sk-line" style="--w:70%"></i><i class="cs-sk-line"></i><i class="cs-sk-line" style="--w:85%"></i><span>↔ 320–720</span></div>',
+  steps: `<span class="cs-sk-step">${checkIcon}Exploring schema…</span><span class="cs-sk-step">${checkIcon}Building query…</span>`
+    + `<span class="cs-sk-step cs-sk-strong">${spinIcon}Generating chart…</span>`,
+  "chart-first": '<span class="cs-sk-chart"><svg viewBox="0 0 140 44" preserveAspectRatio="none" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M0 30 L14 26 L28 31 L42 18 L56 22 L70 12 L84 20 L98 15 L112 24 L126 9 L140 14"/></svg></span>'
+    + '<span class="cs-sk-query"><i class="cs-sk-line" style="--w:70%"></i><i class="cs-sk-line" style="--w:45%"></i></span><span>› 3 steps</span>',
+  "add-to-workbook": '<span class="cs-sk-pill">+ Add to workbook</span><i class="cs-sk-cell"></i><i class="cs-sk-cell"></i><span class="cs-sk-cell cs-sk-cell--new">Chart · added</span>',
+  // Future Design Directions (Ask AI): Ask AI handing tasks to a swarm of
+  // agents (the planned ones: batch-record and report drafting, data
+  // analysis, registration documents); workbook blocks with provenance badges.
+  agents: `<span class="cs-sk-hub">${sparkIcon}<span>Ask AI</span></span><i class="cs-sk-link"></i><span class="cs-sk-agents">`
+    + `<span class="cs-sk-agent">${checkIcon}<b>Batch report</b><span>Drafted</span></span>`
+    + `<span class="cs-sk-agent cs-sk-strong">${spinIcon}<b>Protocol steps</b><span>Drafting…</span></span>`
+    + `<span class="cs-sk-agent cs-sk-strong">${spinIcon}<b>Trend review</b><span>Analyzing…</span></span>`
+    + `<span class="cs-sk-agent cs-sk-todo">${todoIcon}<b>CMC section</b><span>Queued</span></span></span>`,
+  provenance: '<span class="cs-sk-row"><span>Titer over time</span><b class="cs-sk-badge cs-sk-badge--ai">Recommended</b></span>'
+    + '<span class="cs-sk-row"><span>pH per batch</span><b class="cs-sk-badge">User Modified</b></span>'
+    + '<span class="cs-sk-row"><span>DO vs time · Batch 333</span><b class="cs-sk-badge cs-sk-badge--ok">Verified</b></span>',
+};
+
+function renderChanges({ head, rows }) {
+  const col = (name) => head.findIndex((h) => h.toLowerCase() === name);
+  // "Text" stands in for "Redesigned" in cards with nothing to compare
+  // (Future Design Directions): no area, no V2, no "Instead of".
+  const at = { sketch: col("sketch"), area: col("area"), headline: col("headline"), now: Math.max(col("redesigned"), col("text")), before: col("early prototype") };
+  const cards = rows.map((row, i) => {
+    const cell = (key) => (at[key] >= 0 ? row[at[key]] || "" : "");
+    const sketchKey = cell("sketch");
+    if (sketchKey && !changeSketches[sketchKey]) console.warn(`No sketch called "${sketchKey}" (see changeSketches)`);
+    const sketch = changeSketches[sketchKey] ? `<div class="cs-change-sketch cs-change-sketch--${sketchKey}" aria-hidden="true">${changeSketches[sketchKey]}</div>` : "";
+    const number = String(i + 1).padStart(2, "0");
+    return `<div class="cs-change">${sketch}<div class="cs-change-text">`
+      + `<p class="cs-change-label"><span class="cs-change-number">${number}</span>${inline(cell("area"))}</p>`
+      + `<h3>${inline(cell("headline"))}</h3>`
+      + `<p class="cs-change-now">${at.before >= 0 ? '<span class="cs-change-badge">V2</span>' : ""}${inline(cell("now"))}</p>`
+      + (cell("before") ? `<div class="cs-change-before"><p class="cs-change-before-label">Instead of</p>`
+        + `<p class="cs-change-was"><span class="cs-change-badge">V1</span><s>${inline(cell("before"))}</s></p></div>` : "")
+      + `</div></div>`;
+  }).join("");
+  return `<div class="cs-changes"><div class="cs-changes-grid">${cards}</div></div>`;
+}
+
 function renderPage(study, page, index, shell) {
   const body = bodySections(study, page);
   let visualCount = 1;
@@ -629,6 +705,7 @@ function renderPage(study, page, index, shell) {
     if (block.type === "p") return `<p>${inline(block.text)}</p>`;
     if (block.type === "h3") return `<h3>${inline(block.text)}</h3>`;
     if (block.type === "ul" || block.type === "ol") return `<${block.type} class="cs-list">${block.items.map((item) => `<li>${inline(item)}</li>`).join("")}</${block.type}>`;
+    if (block.type === "table") return renderChanges(block);
     visualCount += 1;
     return renderFigure(block, `Visual ${visualCount} · placeholder`);
   };
@@ -654,8 +731,24 @@ function renderPage(study, page, index, shell) {
     return intro.map(renderBlock).join("") + `<div class="cs-subgrid">${rows.join("")}</div>`;
   };
 
+  // A `cardSections` section: each "**Title:** text" item of its list
+  // becomes a numbered card (the change cards' look, text only), in a row.
+  const renderCardList = (blocks) => blocks.map((block) => {
+    if (block.type !== "ul" && block.type !== "ol") return renderBlock(block);
+    const cards = block.items.map((item, i) => {
+      const [, title = "", text = item] = item.match(/^\*\*(.+?)\*\*\s*(.*)$/s) || [];
+      return `<div class="cs-change"><div class="cs-change-text">`
+        + `<p class="cs-change-label"><span class="cs-change-number">${String(i + 1).padStart(2, "0")}</span></p>`
+        + (title ? `<h3>${inline(title.replace(/[:.]\s*$/, ""))}</h3>` : "")
+        + `<p class="cs-change-now">${inline(text)}</p></div></div>`;
+    }).join("");
+    return `<div class="cs-changes cs-changes--row"><div class="cs-changes-grid">${cards}</div></div>`;
+  }).join("");
+
   const sections = body.map((section) => {
-    const blocks = study.gridSections?.includes(section.title) ? renderGrid(section.blocks) : section.blocks.map(renderBlock).join("");
+    const blocks = study.gridSections?.includes(section.title) ? renderGrid(section.blocks)
+      : study.cardSections?.includes(section.title) ? renderCardList(section.blocks)
+      : section.blocks.map(renderBlock).join("");
     return `<section class="cs-section" id="${section.id}"><h2>${inline(section.title)}</h2>${blocks}</section>`;
   });
 
