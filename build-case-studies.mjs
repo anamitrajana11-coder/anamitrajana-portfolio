@@ -201,6 +201,7 @@ const tocLabels = {
   "Make the model and the budget legible": "Legible model and budget",
   "Model Selection & Usage Limit Controls": "Model and usage limits",
   "Designing for User Trust & System Transparency": "Trust and transparency",
+  "Legacy correlation analysis vs. Analysis workbook": "Before and after",
   'Progressive Disclosure: The "Worked Through the Data" Pattern': "Progressive disclosure",
 };
 
@@ -350,13 +351,17 @@ function parseDraft(file) {
     } else if (line.startsWith("![")) {
       // Finished visuals: ![alt text](assets/… "Caption"). Several on one
       // line sit side by side as a row of equal tiles. A title that starts
-      // with "Credit:" is a tag in the image's corner, not a caption.
+      // with "Credit:" is a tag in the image's corner, not a caption. When
+      // every title on the line starts with "Toggle:" (Toggle: Before), the
+      // pictures share one frame and a switch of those labels picks which
+      // shows (.cs-switch); it opens on the last one.
       flush();
       const images = [...line.matchAll(/!\[([^\]]*)\]\((\S+)(?:\s+"([^"]*)")?\)/g)].map((m) => {
         const credit = (m[3] || "").match(/^Credit:\s*(.+)/);
-        return { src: m[2], alt: m[1], caption: credit ? "" : m[3] || "", credit: credit ? credit[1] : "" };
+        const toggle = (m[3] || "").match(/^Toggle:\s*(.+)/);
+        return { src: m[2], alt: m[1], caption: credit || toggle ? "" : m[3] || "", credit: credit ? credit[1] : "", label: toggle ? toggle[1] : "" };
       });
-      const figure = { type: "figure", images, caption: images.map((image) => image.caption).filter(Boolean).join(" ") };
+      const figure = { type: "figure", images, toggle: images.length > 1 && images.every((image) => image.label), caption: images.map((image) => image.caption).filter(Boolean).join(" ") };
       if (!images.length) warnings.push(`unreadable image line skipped: "${line.slice(0, 60)}…"`);
       else if (section) section.blocks.push(figure);
       else warnings.push("an image before the first section was skipped");
@@ -441,6 +446,13 @@ function versioned(src) {
   return `${src}?v=${crypto.createHash("sha1").update(fs.readFileSync(file)).digest("hex").slice(0, 8)}`;
 }
 
+// The buttons of a .cs-switch figure, one per picture; the last is pressed.
+function switchTabs(figure) {
+  const last = figure.images.length - 1;
+  const tabs = figure.images.map((image, i) => `<button type="button" class="cs-switch-tab" aria-pressed="${i === last}">${escapeHtml(image.label)}</button>`).join("");
+  return `<div class="cs-switch-tabs" role="group" aria-label="Choose which version to show">${tabs}</div>`;
+}
+
 function renderFigure(figure, tagText) {
   const img = (image) => {
     const credit = image.credit ? `<span class="cs-tag cs-credit">${inline(image.credit)}</span>` : "";
@@ -448,6 +460,13 @@ function renderFigure(figure, tagText) {
     const tag = `<img src="${versioned(image.src)}" loading="lazy" alt="${escapeHtml(image.alt)}"/>`;
     return credit ? `<div class="cs-figure-media">${tag}${credit}</div>` : tag;
   };
+  if (figure.toggle) {
+    const last = figure.images.length - 1;
+    const views = figure.images.map((image, i) => `<img${i === last ? "" : ' class="is-off"'} src="${versioned(image.src)}" loading="lazy" alt="${escapeHtml(image.alt)}"/>`).join("");
+    // Its buttons sit beside the section heading when the switch opens the
+    // section (see the sections below); otherwise above the picture.
+    return `<figure class="cs-figure${figure.tabsInHead ? "" : " cs-switch"}">${figure.tabsInHead ? "" : switchTabs(figure)}<div class="cs-switch-views">${views}</div>${figure.caption ? `<figcaption>${inline(figure.caption)}</figcaption>` : ""}</figure>`;
+  }
   const visual = figure.images
     ? (figure.images.length > 1 ? `<div class="cs-figure-row">${figure.images.map(img).join("")}</div>` : img(figure.images[0]))
     : `<div class="cs-visual" role="img" aria-label="Placeholder: ${escapeHtml(figure.description)}"><span class="cs-tag">${escapeHtml(tagText)}</span><p class="cs-visual-desc"><b>To show</b>${inline(figure.description)}</p></div>`;
@@ -568,16 +587,19 @@ function renderOverview(study, page) {
 // A card list item: **Lead.** then its text beneath. A {Status} after the lead
 // becomes a status tag beside it ({Live} with a pulsing dot), and a
 // [View](https://…) link a button there that opens in a new tab.
+// Without the full stop (**Increased engagement**, with 145% more…) the item
+// is one sentence and its bold words stay inline, highlighted in the line.
 function leadCardItem(item) {
   const match = item.match(/^\*\*(.+?)\.?\*\*\s*(.*)$/);
-  if (!match) return `<li><span>${inline(item)}</span></li>`;
+  const lead = match && (/^\*\*[^*]+\.\*\*/.test(item) || !match[2].replace(/\{[^}]+\}|\[[^\]]+\]\(https?:[^)\s]+\)/g, "").trim());
+  if (!lead) return `<li><span>${inline(item)}</span></li>`;
   const status = match[2].match(/\{([^}]+)\}/);
   const link = match[2].match(/\[([^\]]+)\]\((https?:[^)\s]+)\)/);
   const text = match[2].replace(status?.[0] ?? "", "").replace(link?.[0] ?? "", "").trim();
   const extras = (status ? `<span class="cs-tag cs-tag--status${/^live$/i.test(status[1]) ? " cs-tag--live" : ""}">${escapeHtml(status[1])}</span>` : "")
     + (link ? `<a class="ds-btn ds-btn--secondary ds-btn--sm" href="${escapeHtml(link[2])}" target="_blank" rel="noopener">${escapeHtml(link[1])}</a>` : "");
-  const lead = `<strong>${inline(match[1])}</strong>`;
-  return `<li>${extras ? `<div class="cs-tldr-head">${lead}${extras}</div>` : lead}${text ? `<span>${inline(text)}</span>` : ""}</li>`;
+  const title = `<strong>${inline(match[1])}</strong>`;
+  return `<li>${extras ? `<div class="cs-tldr-head">${title}${extras}</div>` : title}${text ? `<span>${inline(text)}</span>` : ""}</li>`;
 }
 
 function renderLeadCard(section, last) {
@@ -723,11 +745,20 @@ function renderPage(study, page, index, shell) {
     return `<div class="cs-changes cs-changes--row"><div class="cs-changes-grid">${cards}</div></div>`;
   }).join("");
 
+  // A section that opens with a switch (.cs-switch) puts its buttons on the
+  // heading's row, at the right (Anamitra, 2026-12-07), so the picture
+  // follows the heading straight away; on a narrow screen they wrap below it.
   const sections = body.map((section) => {
+    const plain = !study.gridSections?.includes(section.title) && !study.cardSections?.includes(section.title);
+    const opener = plain && section.blocks[0]?.type === "figure" && section.blocks[0].toggle ? section.blocks[0] : null;
+    if (opener) opener.tabsInHead = true;
     const blocks = study.gridSections?.includes(section.title) ? renderGrid(section.blocks)
       : study.cardSections?.includes(section.title) ? renderCardList(section.blocks)
       : section.blocks.map(renderBlock).join("");
-    return `<section class="cs-section" id="${section.id}"><h2>${inline(section.title)}</h2>${blocks}</section>`;
+    const heading = `<h2>${inline(section.title)}</h2>`;
+    return opener
+      ? `<section class="cs-section cs-switch" id="${section.id}"><div class="cs-section-head">${heading}${switchTabs(opener)}</div>${blocks}</section>`
+      : `<section class="cs-section" id="${section.id}">${heading}${blocks}</section>`;
   });
 
   const toc = body.map((s) => `<li><a href="#${s.id}" title="${escapeHtml(s.title)}">${inline(tocLabel(s.title))}</a></li>`).join("");
@@ -762,7 +793,7 @@ ${renderPager(study)}
     .replace(/<meta content="[^"]*" property="og:title"\/>/, `<meta content="${escapeHtml(title)}" property="og:title"/>`)
     .replace(/<meta content="[^"]*" name="twitter:title"\/>/, `<meta content="${escapeHtml(title)}" name="twitter:title"/>`);
 
-  return `${head}<link href="design-system/tokens.css" rel="stylesheet" type="text/css"/><link href="design-system/buttons.css" rel="stylesheet" type="text/css"/><link href="design-system/layout.css" rel="stylesheet" type="text/css"/><link href="design-system/case-study.css" rel="stylesheet" type="text/css"/><link href="design-system/type.css" rel="stylesheet" type="text/css"/></head>${shell.nav}${main}${shell.footer}${shell.scripts}\n<script src="design-system/toc.js"></script>\n<script src="design-system/gallery.js"></script>${main.includes("<video") ? '\n<script src="design-system/video.js"></script>' : ""}\n</body></html>\n`;
+  return `${head}<link href="design-system/tokens.css" rel="stylesheet" type="text/css"/><link href="design-system/buttons.css" rel="stylesheet" type="text/css"/><link href="design-system/layout.css" rel="stylesheet" type="text/css"/><link href="design-system/case-study.css" rel="stylesheet" type="text/css"/><link href="design-system/type.css" rel="stylesheet" type="text/css"/></head>${shell.nav}${main}${shell.footer}${shell.scripts}\n<script src="design-system/toc.js"></script>\n<script src="design-system/gallery.js"></script>${main.includes("<video") ? '\n<script src="design-system/video.js"></script>' : ""}${main.includes("cs-switch") ? '\n<script src="design-system/switch.js"></script>' : ""}\n</body></html>\n`;
 }
 
 // ---------------------------------------------------------------------------

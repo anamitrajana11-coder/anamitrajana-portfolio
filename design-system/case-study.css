@@ -1,3 +1,4 @@
+@charset "UTF-8"; /* the ↳ arrows: servers that send no charset (the local preview) could misread them as "â†³" */
 /* ==========================================================================
    ANA™ Case-study layout
    ==========================================================================
@@ -399,7 +400,7 @@
   color: var(--ds-color-text-muted);
 }
 .cs-tldr-list li::before { content: "↳"; position: absolute; left: 0; color: var(--ds-color-text-accent); }
-.cs-tldr-list strong { display: block; margin-bottom: 2px; font-size: var(--ds-font-size-16); }
+.cs-tldr-list li > strong, .cs-tldr-head strong { display: block; margin-bottom: 2px; font-size: var(--ds-font-size-16); }
 .cs-tldr-list span { display: block; }
 /* A list after the card's opening line gets a little more room. */
 .cs-tldr-item p + .cs-tldr-list { margin-top: 24px; }
@@ -496,6 +497,36 @@ ol.cs-tldr-list li:not(:has(> span)) > strong { margin: 0; }
    stacked on phones. */
 .cs-figure-row { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); gap: 20px; }
 .cs-figure-row img { aspect-ratio: 4 / 3; object-fit: cover; }
+/* A switch over pictures that share one frame (.cs-switch: an image line
+   whose titles all start with "Toggle:"; switch.js). The pressed button's
+   picture shows; the others fade out in place, so nothing below moves. */
+.cs-switch-tabs { display: inline-flex; gap: 4px; padding: 4px; border: 1px solid var(--ds-color-border-default); border-radius: calc(var(--ds-radius-8) + 4px); background: var(--ds-color-surface-card); }
+.cs-switch-tab {
+  height: var(--ds-btn-sm-height);
+  padding: 0 var(--ds-btn-sm-pad-x);
+  border: 0;
+  border-radius: var(--ds-radius-8);
+  background: transparent;
+  color: var(--ds-color-text-muted);
+  font: var(--ds-font-weight-medium) var(--ds-btn-sm-size) / 1 var(--ds-font-family-sans);
+  cursor: pointer;
+  transition: background-color 0.2s ease, color 0.2s ease;
+}
+.cs-switch-tab:hover { color: var(--ds-color-text-primary); }
+.cs-switch-tab[aria-pressed="true"] { background: var(--ds-color-surface-tooltip); color: var(--ds-color-text-primary); cursor: default; }
+.cs-switch-tab:focus-visible { outline: 2px solid var(--ds-color-focus-ring); outline-offset: 2px; }
+.cs-switch-views { display: grid; margin-top: 16px; }
+.cs-switch-views:first-child { margin-top: 0; }
+/* A section that opens with a switch: its buttons share the heading's row,
+   at the right, and wrap below the heading when the row is too narrow. */
+.cs-section-head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 16px 24px; margin-bottom: 32px; }
+/* flex 1 1 280px: a long heading wraps onto a second line before the
+   buttons leave its row; below about 520px they move under it. */
+.cs-section .cs-section-head h2 { flex: 1 1 280px; margin: 0; }
+.cs-section-head + .cs-figure { margin-top: 0; }
+.cs-switch-views img { grid-area: 1 / 1; transition: opacity 0.25s ease, visibility 0.25s; }
+.cs-switch-views img.is-off { opacity: 0; visibility: hidden; }
+@media (prefers-reduced-motion: reduce) { .cs-switch-tab, .cs-switch-views img { transition: none; } }
 /* Images that follow one another with no caption between them read as one
    group: 20px apart, the same as the tiles in a row. */
 .cs-figure:has(> img, > .cs-figure-row, > .cs-figure-media):not(:has(figcaption)) + .cs-figure:has(> img, > .cs-figure-row, > .cs-figure-media) { margin-top: 20px; }
