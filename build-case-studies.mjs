@@ -644,37 +644,16 @@ function renderPager(study) {
 
 // Change cards (a "| a | b |" table in a draft: Ask AI's "Workspace
 // Experience Evolution", option C from Anamitra's canvas, 2026-12-07). One
-// card per row: a small drawing of the new design, a number and area, a
+// card per row: a 3:2 picture of the new design, a number and area, a
 // short headline, the redesign, and the early prototype crossed out under
-// it. All cards share one row on wide screens. Columns are found by name: Sketch (a key from `changeSketches`), Area,
-// Headline, Redesigned, Early prototype. The drawings are decoration (the
-// text says it all), so screen readers skip them.
-const checkIcon = '<svg viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="6" cy="6" r="5"/><path d="M3.8 6.2l1.5 1.5 2.9-3"/></svg>';
-const spinIcon = '<svg class="cs-sk-on" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M6 1a5 5 0 1 1-5 5"/></svg>';
-const sparkIcon = '<svg viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.2" stroke-linejoin="round"><path d="M6 1l1.1 3.9L11 6 7.1 7.1 6 11 4.9 7.1 1 6l3.9-1.1z"/></svg>';
-const todoIcon = '<svg viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.5" stroke-dasharray="2 2"><circle cx="6" cy="6" r="5"/></svg>';
-const changeSketches = {
-  "side-panel": '<div class="cs-sk-canvas"><i class="cs-sk-bar"></i><i class="cs-sk-bar" style="--w:80%"></i><i class="cs-sk-block"></i><i class="cs-sk-bar" style="--w:60%"></i></div>'
-    + '<i class="cs-sk-handle"></i>'
-    + '<div class="cs-sk-panel"><i class="cs-sk-line" style="--w:70%"></i><i class="cs-sk-line"></i><i class="cs-sk-line" style="--w:85%"></i><span>↔ 320–720</span></div>',
-  steps: `<span class="cs-sk-step">${checkIcon}Exploring schema…</span><span class="cs-sk-step">${checkIcon}Building query…</span>`
-    + `<span class="cs-sk-step cs-sk-strong">${spinIcon}Generating chart…</span>`,
-  "chart-first": '<span class="cs-sk-chart"><svg viewBox="0 0 140 44" preserveAspectRatio="none" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M0 30 L14 26 L28 31 L42 18 L56 22 L70 12 L84 20 L98 15 L112 24 L126 9 L140 14"/></svg></span>'
-    + '<span class="cs-sk-query"><i class="cs-sk-line" style="--w:70%"></i><i class="cs-sk-line" style="--w:45%"></i></span><span>› 3 steps</span>',
-  "add-to-workbook": '<span class="cs-sk-pill">+ Add to workbook</span><i class="cs-sk-cell"></i><i class="cs-sk-cell"></i><span class="cs-sk-cell cs-sk-cell--new">Chart · added</span>',
-  // Future Design Directions (Ask AI): Ask AI handing tasks to a swarm of
-  // agents (the planned ones: batch-record and report drafting, data
-  // analysis, registration documents); workbook blocks with provenance badges.
-  agents: `<span class="cs-sk-hub">${sparkIcon}<span>Ask AI</span></span><i class="cs-sk-link"></i><span class="cs-sk-agents">`
-    + `<span class="cs-sk-agent">${checkIcon}<b>Batch report</b><span>Drafted</span></span>`
-    + `<span class="cs-sk-agent cs-sk-strong">${spinIcon}<b>Protocol steps</b><span>Drafting…</span></span>`
-    + `<span class="cs-sk-agent cs-sk-strong">${spinIcon}<b>Trend review</b><span>Analyzing…</span></span>`
-    + `<span class="cs-sk-agent cs-sk-todo">${todoIcon}<b>CMC section</b><span>Queued</span></span></span>`,
-  provenance: '<span class="cs-sk-row"><span>Titer over time</span><b class="cs-sk-badge cs-sk-badge--ai">Recommended</b></span>'
-    + '<span class="cs-sk-row"><span>pH per batch</span><b class="cs-sk-badge">User Modified</b></span>'
-    + '<span class="cs-sk-row"><span>DO vs time · Batch 333</span><b class="cs-sk-badge cs-sk-badge--ok">Verified</b></span>',
-};
-
+// it. All cards share one row on wide screens. Columns are found by name:
+// Sketch (an assets/ picture path), Area, Headline, Redesigned, Early
+// prototype. The pictures are 3:2 PNGs (1080 x 720, drawn at 360 x 240 in
+// case-studies/visuals/ask-ai-card-images/, re-saved with its render.sh) that
+// scale with the card up to 360px (Anamitra, 2026-12-07: the old HTML
+// drawings stayed 128px tall and looked stretched on a large monitor; square
+// first, then 3:2). They
+// are decoration (the text says it all), so screen readers skip them.
 function renderChanges({ head, rows }) {
   const col = (name) => head.findIndex((h) => h.toLowerCase() === name);
   // "Text" stands in for "Redesigned" in cards with nothing to compare
@@ -682,9 +661,8 @@ function renderChanges({ head, rows }) {
   const at = { sketch: col("sketch"), area: col("area"), headline: col("headline"), now: Math.max(col("redesigned"), col("text")), before: col("early prototype") };
   const cards = rows.map((row, i) => {
     const cell = (key) => (at[key] >= 0 ? row[at[key]] || "" : "");
-    const sketchKey = cell("sketch");
-    if (sketchKey && !changeSketches[sketchKey]) console.warn(`No sketch called "${sketchKey}" (see changeSketches)`);
-    const sketch = changeSketches[sketchKey] ? `<div class="cs-change-sketch cs-change-sketch--${sketchKey}" aria-hidden="true">${changeSketches[sketchKey]}</div>` : "";
+    const picture = cell("sketch");
+    const sketch = picture ? `<img class="cs-change-sketch" src="${versioned(picture)}" alt="" width="360" height="240" loading="lazy" decoding="async"/>` : "";
     const number = String(i + 1).padStart(2, "0");
     return `<div class="cs-change">${sketch}<div class="cs-change-text">`
       + `<p class="cs-change-label"><span class="cs-change-number">${number}</span>${inline(cell("area"))}</p>`
