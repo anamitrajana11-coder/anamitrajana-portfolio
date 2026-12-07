@@ -634,7 +634,8 @@ ol.cs-tldr-list li:not(:has(> span)) > strong { margin: 0; }
 .cs-toc-content > .w-row { margin-left: 0; margin-right: 0; }
 
 .cs-section { scroll-margin-top: 32px; }
-.cs-section + .cs-section { margin-top: 72px; }
+/* 100px between sections (Anamitra, 2026-12-07; was 72px), 64px on phones. */
+.cs-section + .cs-section { margin-top: 100px; }
 
 /* One section style on every project page: Cabin headings (the Yanta
    pages' h2) over the older pages' body copy. On the older pages the
@@ -978,7 +979,7 @@ ol.cs-list li::before {
   .cs-visual { aspect-ratio: 4 / 3; padding: 20px; }
   .cs-visual.cs-visual--hero { aspect-ratio: auto; min-height: 280px; }
   .cs-visual .cs-tag { top: 14px; left: 14px; }
-  .cs-section + .cs-section { margin-top: 56px; }
+  .cs-section + .cs-section { margin-top: 64px; }
   .cs-next { padding: 24px; }
   .cs-pager { grid-template-columns: minmax(0, 1fr); }
   .cs-subgrid { gap: 56px; }
