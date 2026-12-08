@@ -216,6 +216,9 @@
 }
 .cs-timeline-phase + .cs-timeline-phase:has(.cs-tag),
 .cs-timeline-phase:has(.cs-tag) + .cs-timeline-phase { margin-top: 4px; }
+/* Once one phase's status has dropped under its date, every phase's does
+   (timeline.js adds .is-stacked), so the statuses line up. */
+.cs-timeline.is-stacked .cs-timeline-status { flex-basis: 100%; }
 
 /* Overview, the top of a Yanta study's body (Anamitra, 2026-11-20): one
    framed block, boxes split by quiet 1px hairlines (white at 8%,
