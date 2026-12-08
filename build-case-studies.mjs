@@ -122,8 +122,13 @@ const caseStudies = [
     tags: ["B2B", "SAAS", "AI", "LIVE"],
     summary: "AI assistant for Yanta’s analysis notebook, so scientists can query and chart their data without writing a line of SQL.",
     intro: { prefix: "Yanta", title: "Ask AI", text: ["AI assistant for Yanta’s analysis notebook, so scientists can query and chart their data without writing a line of SQL."] },
-    impact: "V0 testing –",
-    highlight: "87.5/100 on UX-Lite",
+    // Two results, each on its own line with a little gap between, the
+    // figures in orange (Anamitra, 2026-12-07; it was "V0 testing –
+    // 87.5/100 on UX-Lite"). A `result` takes the place of impact +
+    // highlight: one string per line, **figure** in orange.
+    impact: "",
+    highlight: "",
+    result: ["**+145%** user engagement", "V2 – **87.5/100** on UX-Lite"],
     team: ["anupam-chowdhury", "vinit-vasant-khatavkar", "rohith-chimpiri"],
   },
   {
@@ -816,6 +821,17 @@ function cardVisual(study, mobile) {
   return `<div class="ds-card-visual${mobile ? " ds-card-visual--mobile" : ""}"><span class="ds-card-visual-title">${escapeHtml(study.shortName)}</span></div>`;
 }
 
+
+// A work card's result line: grey lead-in, then the orange figure (impact +
+// highlight), or a `result`: one line per string (.ds-card-result, 8px
+// apart), its **figures** orange and the rest grey. Hyphens get a word
+// joiner so "UX-Lite" never breaks at its hyphen.
+function resultLine(study, highlight) {
+  const join = (text) => escapeHtml(text).replace(/-/g, "-&#8288;");
+  const line = (text) => text.split(/\*\*(.+?)\*\*/).map((part, i) => part.trim() ? `<span class="${i % 2 ? "text-span-1050" : "opc-75"}">${join(part.trim())}</span>` : "").filter(Boolean).join(" ");
+  if (study.result) return study.result.map((text) => `<span class="ds-card-result">${line(text)}</span>`).join("");
+  return `<span class="opc-75">${escapeHtml(study.impact)}</span> <span class="text-span-1050">${highlight}</span>`;
+}
 function desktopCard(study) {
   // Tags sit under the picture, above the summary, all in the grey tag style
   // (Anamitra, 2026-11-29; they were over the picture, the client in its
@@ -825,12 +841,12 @@ function desktopCard(study) {
   const tags = ["Boston Bioprocess", ...study.tags].map((t) => `<div class="v25-b1 interaction-tag light"> ${escapeHtml(t.toUpperCase())} </div>`).join("");
   // A word joiner after each hyphen keeps "UX-Lite" from breaking across lines.
   const highlight = escapeHtml(study.highlight).replace(/-/g, "-&#8288;");
-  return `<div class="w-layout-vflex new-project-card"><a href="${study.slug}.html" class="link-block-13 w-inline-block"><div class="div-block-557-copy"><div class="div-block-583">${cardVisual(study, false)}</div><div class="div-block-578"></div></div><div class="div-block-579"><div class="div-block-581"><div class="ds-card-tags">${tags}</div><p class="ms-body-text-1 ocp75">${escapeHtml(study.summary)}</p></div><div class="div-block-580"></div><div class="div-block-582"><p class="ms-body-text-1"><span class="opc-75">${escapeHtml(study.impact)}</span> <span class="text-span-1050">${highlight}</span></p></div></div></a></div>`;
+  return `<div class="w-layout-vflex new-project-card"><a href="${study.slug}.html" class="link-block-13 w-inline-block"><div class="div-block-557-copy"><div class="div-block-583">${cardVisual(study, false)}</div><div class="div-block-578"></div></div><div class="div-block-579"><div class="div-block-581"><div class="ds-card-tags">${tags}</div><p class="ms-body-text-1 ocp75">${escapeHtml(study.summary)}</p></div><div class="div-block-580"></div><div class="div-block-582"><p class="ms-body-text-1">${resultLine(study, highlight)}</p></div></div></a></div>`;
 }
 
 function mobileCard(study) {
   const field = (cls, name, value, valueClass) => `<div class="${cls}"><div class="w-layout-vflex flex-block-97-mob"><h1 class="v25-h4 orange">${name}</h1><div class="project-mob-box"><p class="${valueClass}">${value}</p></div></div></div>`;
-  return `<div class="div-block-451"><div class="heading-wrapper-mob"><div class="heading-box-wrapper"><div class="div-block-452"><h1 class="heading-55">0</h1><img src="${squareBullet}" loading="lazy" alt="" class="image-282"/></div><div class="div-block-453"><section class="project-detail-block-mob">${field("client-mob", "Company", "Boston Bioprocess · Yanta", "v25-h2 none")}${field("project-des-mob", "Project", escapeHtml(study.summary), "v25-b1")}${field("impact-mob", "Impact", `${escapeHtml(study.impact)} ${escapeHtml(study.highlight)}`, "v25-b1")}</section><div class="project-image-block-mob">${cardVisual(study, true)}<div class="div-block-461"><a href="${study.slug}.html" class="ds-btn ds-btn--primary">Showcase</a></div></div></div></div></div></div>`;
+  return `<div class="div-block-451"><div class="heading-wrapper-mob"><div class="heading-box-wrapper"><div class="div-block-452"><h1 class="heading-55">0</h1><img src="${squareBullet}" loading="lazy" alt="" class="image-282"/></div><div class="div-block-453"><section class="project-detail-block-mob">${field("client-mob", "Company", "Boston Bioprocess · Yanta", "v25-h2 none")}${field("project-des-mob", "Project", escapeHtml(study.summary), "v25-b1")}${field("impact-mob", "Impact", study.result ? study.result.map((text) => `<span class="ds-card-result">${escapeHtml(text.replaceAll("**", ""))}</span>`).join("") : escapeHtml(`${study.impact} ${study.highlight}`), "v25-b1")}</section><div class="project-image-block-mob">${cardVisual(study, true)}<div class="div-block-461"><a href="${study.slug}.html" class="ds-btn ds-btn--primary">Showcase</a></div></div></div></div></div></div>`;
 }
 
 // Removes any previous copy of the block, then inserts it at the anchor, so
