@@ -264,6 +264,17 @@
 .cs-overview .cs-tldr { gap: 0; margin: 0; border-top: 1px solid var(--ds-color-border-subtle); }
 .cs-overview .cs-tldr-item { padding: 24px 28px; background: none; border: 0; border-radius: 0; }
 .cs-overview .cs-tldr-item + .cs-tldr-item { border-left: 1px solid var(--ds-color-border-subtle); }
+/* Their text is Body 1, the same as the change cards' lines (Anamitra,
+   2026-12-07: "body 1 in all places"): 16px on 24px lines, 14px on
+   phones, 75% white. The Impact points too, which were 14px grey in the
+   page's sans. */
+.cs-overview .cs-tldr-item p,
+.cs-overview .cs-tldr-list li {
+  font-family: var(--ds-type-body-1-font);
+  font-size: var(--ds-type-body-1-size);
+  line-height: var(--ds-type-body-1-line-height);
+  color: var(--ds-type-body-1-color);
+}
 @media screen and (max-width: 991px) {
   .cs-facts { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .cs-fact + .cs-fact { border-left: 0; }
@@ -791,13 +802,15 @@ ol.cs-list li::before {
   font-size: var(--ds-font-size-20);
   line-height: 1.25;
 }
+/* Body 1, as in the overview's lead cards (Anamitra, 2026-12-07; was
+   Body 2). */
 .cs-section .cs-change p.cs-change-now,
 .cs-section .cs-change p.cs-change-was {
   margin: 0;
-  font-family: var(--ds-type-body-2-font);
-  font-size: var(--ds-type-body-2-size);
-  line-height: var(--ds-type-body-2-line-height);
-  color: var(--ds-type-body-2-color);
+  font-family: var(--ds-type-body-1-font);
+  font-size: var(--ds-type-body-1-size);
+  line-height: var(--ds-type-body-1-line-height);
+  color: var(--ds-type-body-1-color);
 }
 /* What the change replaced: a V1 badge and the early prototype in 50%
    white, 5.3:1 on the card, so AA (Anamitra, 2026-12-07: no longer crossed

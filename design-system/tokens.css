@@ -296,6 +296,13 @@
     --ds-type-body-2-size: var(--ds-type-body-2-size-phone);
   }
 }
+/* Body text on 13-inch laptops and smaller (up to 1470px wide: MacBook Air
+   13" is 1470, MacBook Pro 13" 1440) is Body 2, 14px on 21px lines; from
+   14-inch screens up (1512px and wider) it stays Body 1, 16px on 24px
+   (Anamitra, 2026-12-07). Phones keep their own 14px above. */
+@media (min-width: 480px) and (max-width: 1470px) {
+  :root { --ds-type-body-1-size: var(--ds-type-body-2-size); }
+}
 
 /* ==========================================================================
    PROJECT-SCOPED PALETTES
