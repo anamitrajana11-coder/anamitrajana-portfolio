@@ -999,6 +999,18 @@ ol.cs-list li::before {
    (gallery.js), the distance of the Webflow scroll interaction. */
 .cs-gallery ._01 { transform: translateX(calc(var(--cs-gallery-progress, 0) * -13svh)); }
 .cs-gallery ._02 { transform: translateX(calc((1 - var(--cs-gallery-progress, 0)) * -13svh)); }
+/* Soft left and right edges (Anamitra, 2026-12-07: the photos looked cut
+   off at the sides), to go with Webflow's fade to black at the bottom
+   (.div-block-547). The fade is a mask on the box that crops the rows
+   (.flex-block-115; the gallery inside it is wider than the page), so the
+   photos melt into the black page over the outer 12% on each side. Where
+   it meets the bottom fade the corners round off; square corners (one
+   mask taking the weaker fade) were tried and undone the same day. Every
+   case study with the gallery, the Yanta ones and the older ones. */
+.flex-block-115:has(> .section-22 .div-block-547) {
+  -webkit-mask-image: linear-gradient(to right, transparent, #000 12%, #000 88%, transparent);
+  mask-image: linear-gradient(to right, transparent, #000 12%, #000 88%, transparent);
+}
 /* A slot whose image isn't in assets/yanta/gallery/ yet. */
 .cs-gallery-slot {
   display: flex;
