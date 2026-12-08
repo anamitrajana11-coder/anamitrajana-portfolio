@@ -672,8 +672,9 @@ function renderPager(study) {
 // Change cards (a "| a | b |" table in a draft: Ask AI's "Workspace
 // Experience Evolution", option C from Anamitra's canvas, 2026-12-07). One
 // card per row: a 3:2 picture of the new design, a number and area, a
-// short headline, the redesign, and the early prototype crossed out under
-// it. All cards share one row on wide screens. Columns are found by name:
+// short headline, the redesign after a V2 badge, and the early prototype
+// after a V1 badge (no "Instead of" label since Anamitra picked option 1,
+// 2026-12-07; the layout is in case-study.css). Columns are found by name:
 // Sketch (an assets/ picture path), Area, Headline, Redesigned, Early
 // prototype. The pictures are 3:2 PNGs (1080 x 720, drawn at 360 x 240 in
 // case-studies/visuals/ask-ai-card-images/, re-saved with its render.sh) that
@@ -695,8 +696,7 @@ function renderChanges({ head, rows }) {
       + `<p class="cs-change-label"><span class="cs-change-number">${number}</span>${inline(cell("area"))}</p>`
       + `<h3>${inline(cell("headline"))}</h3>`
       + `<p class="cs-change-now">${at.before >= 0 ? '<span class="cs-change-badge">V2</span>' : ""}${inline(cell("now"))}</p>`
-      + (cell("before") ? `<div class="cs-change-before"><p class="cs-change-before-label">Instead of</p>`
-        + `<p class="cs-change-was"><span class="cs-change-badge">V1</span><s>${inline(cell("before"))}</s></p></div>` : "")
+      + (cell("before") ? `<p class="cs-change-was"><span class="cs-change-badge">V1</span>${inline(cell("before"))}</p>` : "")
       + `</div></div>`;
   }).join("");
   return `<div class="cs-changes"><div class="cs-changes-grid">${cards}</div></div>`;

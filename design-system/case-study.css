@@ -757,9 +757,8 @@ ol.cs-list li::before {
    Experience Evolution", option C from Anamitra's canvas, 2026-12-07). Each
    card: a small drawing of the new design, an orange number and the area
    (Overline lettering at 12px), a Cabin headline, the redesign in Body 2
-   and what it replaced at the foot (four cards since
-   Anamitra removed Schema, same day). Laid out by the width they get: all
-   in one row from 880px, two by two from 440px, stacked below that. */
+   and what it replaced at the foot. Cards with a picture are laid out
+   further down ("Picture cards"); these rules are what every card shares. */
 .cs-changes { container-type: inline-size; margin-top: 40px; }
 .cs-section h2 + .cs-changes { margin-top: 0; }
 .cs-changes + * { margin-top: 40px; }
@@ -774,8 +773,7 @@ ol.cs-list li::before {
   border-radius: var(--ds-card-radius);
 }
 .cs-change-text { display: flex; flex-direction: column; gap: 10px; flex: 1; min-width: 0; }
-.cs-section .cs-change .cs-change-label,
-.cs-section .cs-change .cs-change-before-label {
+.cs-section .cs-change .cs-change-label {
   display: flex;
   gap: 10px;
   margin: 0;
@@ -801,20 +799,12 @@ ol.cs-list li::before {
   line-height: var(--ds-type-body-2-line-height);
   color: var(--ds-type-body-2-color);
 }
-/* What the change replaced, pinned to the foot of the card so these line up
-   across a row (the redesign above takes the spare room): "Instead of" in
-   the area's Overline lettering, then a small V1 badge and the early
-   prototype crossed out in 50% white (Anamitra, 2026-12-07; was the crossed-
-   out line alone, right under the redesign, which readers couldn't place). */
-.cs-change-before {
-  display: flex;
-  flex-direction: column;
-  gap: 8px;   /* "Instead of" to the V1 line (Anamitra, 2026-12-07; was 4px) */
-  margin-top: auto;
-  padding-top: 12px;
-  border-top: 1px solid var(--ds-color-border-subtle);
-}
+/* What the change replaced: a V1 badge and the early prototype in 50%
+   white, 5.3:1 on the card, so AA (Anamitra, 2026-12-07: no longer crossed
+   out, which made it hard to read; then the "Instead of" label and the
+   hairline above it went too, since the V1 badge says what the line is). */
 .cs-section .cs-change p.cs-change-was {
+  margin-top: 6px;   /* 16px under the redesign with the card's 10px gap */
   color: var(--ds-color-text-tertiary);
 }
 /* Version badges: V2 before the redesign, V1 before the early prototype,
@@ -851,23 +841,84 @@ ol.cs-list li::before {
 @container (min-width: 640px) {
   .cs-changes--row .cs-changes-grid { grid-template-columns: none; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); }
 }
-/* Cards with a picture stop growing when the picture does: no wider than
-   its 360px plus the card's 16px padding and 1px frame on each side, so on
-   a large monitor the cards keep their size and the spare room stays to the
-   right of the row (Anamitra, 2026-12-07). */
-.cs-changes { --cs-change-max: calc(360px + 2 * 16px + 2px); }
-.cs-changes:has(.cs-change-sketch) .cs-changes-grid { grid-template-columns: minmax(0, var(--cs-change-max)); }
-@container (min-width: 440px) {
-  .cs-changes:has(.cs-change-sketch) .cs-changes-grid { grid-template-columns: repeat(2, minmax(0, var(--cs-change-max))); }
+/* Picture cards (option 1 from Anamitra's choice, 2026-12-07: the four
+   cards in one row were cramped and hard to focus on). The picture beside
+   the words, a bigger headline. The picture fills its side of the card
+   edge to edge, with no padding around it (Anamitra, same day): the card's
+   rounded corners and frame clip it on the outside, and a flat 1px hairline
+   divides it from the words, which keep 24px around them. One card per
+   row, the picture and the words' side each take half the card; two by
+   two, the picture takes 55% and the words' side 45%, never more than
+   300px (Anamitra, same day; 60 : 40 and half and half everywhere before);
+   the picture never under 260px (after trying 360, 300, 240, 190, 220 and
+   240px). The picture runs the card's full height; the drawing keeps its
+   size in the middle of it (the drawings' background is the picture's
+   colour, rgb(20, 19, 20), so any extra room reads as one surface), and
+   the picture is never shorter than 3:2 nor, beside the words, than 240px,
+   the drawings' own height (Anamitra, same day, after trying 260 and
+   250px; on phones it is just 3:2). By the width the cards get (a
+   container query):
+   - under 580px (phones): stacked, the picture across the top, the hairline
+     under it;
+   - 580px up (tablets, laptops up to about 1400px): one card per row, the
+     picture on the left, the words beside it;
+   - 1060px up (13-inch laptops at 1440px and wider): two by two, the same
+     cards (the words 16px in on 13-inch screens, below).
+   Inside every card the gaps stay the same: 10px between the area,
+   headline and redesign, 16px before the V1 line, and the words sit in
+   the middle of the card's height. Two by two, cards side by side are the
+   same height, but their rows are not shared (Anamitra, same day: sharing
+   them, to line the V1 lines up, opened gaps of up to 40px where one card's
+   headline or redesign took fewer lines than the other's, and spread the
+   picture's extra height into the gaps on large screens). */
+.cs-changes:has(.cs-change-sketch) .cs-changes-grid {
+  grid-template-columns: minmax(0, 1fr);
+  grid-auto-flow: row;
+  gap: 24px;
 }
-@container (min-width: 880px) {
-  .cs-changes:has(.cs-change-sketch) .cs-changes-grid { grid-template-columns: none; grid-auto-columns: minmax(0, var(--cs-change-max)); }
+.cs-changes:has(.cs-change-sketch) .cs-change { gap: 0; padding: 0; overflow: hidden; }
+.cs-changes:has(.cs-change-sketch) .cs-change-sketch {
+  max-width: none;
+  object-fit: contain;
+  border: 0;
+  border-bottom: 1px solid var(--ds-color-border-subtle);
+  border-radius: 0;
+}
+.cs-changes:has(.cs-change-sketch) .cs-change-text { padding: 20px; }
+.cs-section .cs-changes:has(.cs-change-sketch) .cs-change h3 { font-size: var(--ds-font-size-24); }
+@container (min-width: 580px) {
+  .cs-changes:has(.cs-change-sketch) .cs-change {
+    display: grid;
+    grid-template-columns: minmax(260px, 1fr) minmax(0, 1fr);
+    align-items: center;
+  }
+  .cs-changes:has(.cs-change-sketch) .cs-change-sketch {
+    grid-column: 1;
+    grid-row: 1 / -1;
+    min-height: 240px;   /* the drawings' own height (Anamitra, same day, after trying 260 and 250px); not on phones */
+    align-self: stretch;
+    object-fit: contain;
+    border-bottom: 0;
+    border-right: 1px solid var(--ds-color-border-subtle);
+  }
+  .cs-changes:has(.cs-change-sketch) .cs-change-text { grid-column: 2; padding: 24px; }
+}
+@container (min-width: 1060px) {
+  .cs-changes:has(.cs-change-sketch) .cs-changes-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .cs-changes:has(.cs-change-sketch) .cs-change { grid-template-columns: minmax(260px, 1fr) minmax(0, min(45%, 300px)); }
+}
+/* Two by two on a 13-inch screen (1440 or 1470px wide, 1060 to 1199px for
+   the cards), the words are 16px in instead of 24px, so they keep room
+   beside the bigger picture (Anamitra asked for less padding here). */
+@container (min-width: 1060px) and (max-width: 1199px) {
+  .cs-changes:has(.cs-change-sketch) .cs-change-text { padding: 16px; }
 }
 
 /* The picture: a 3:2 drawing of the new design, grey with the new part in
-   orange, as wide as the card up to 360px so it never gets huge on a large
-   monitor (square at first, 3:2 from Anamitra, 2026-12-07); left-aligned with the text under it. The frame is CSS so
-   its hairline stays 1px at any size. */
+   orange (square at first, 3:2 from Anamitra, 2026-12-07). These are the
+   defaults; in the change cards it fills its side of the card edge to edge
+   (see "Picture cards"). The frame is CSS so its hairline stays 1px at any
+   size. */
 .cs-change-sketch {
   display: block;
   width: 100%;
