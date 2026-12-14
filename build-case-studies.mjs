@@ -136,8 +136,6 @@ const caseStudies = [
     source: "cs-04-data-transformer.md",
     shortName: "Data Transformer",
     leadCards: ["Problem", "Approach", "Impact"],
-    gridSections: ["Key design decisions"],
-    gridPerRow: 1,
     heroImage: "assets/yanta/data-transformer-hero.jpg",
     thumbnail: "assets/yanta/data-transformer-thumbnail.jpg",
     tags: ["B2B", "SAAS", "AI", "LIVE"],
@@ -208,6 +206,10 @@ const tocLabels = {
   "Designing for User Trust & System Transparency": "Trust and transparency",
   "Legacy correlation analysis vs. Analysis workbook": "Before and after",
   'Progressive Disclosure: The "Worked Through the Data" Pattern': "Progressive disclosure",
+  "One guided pipeline for every file format": "One guided pipeline",
+  "Human-in-the-loop over black-box automation": "Human in the loop",
+  "Making validation visual, not tabular": "Making validation visual",
+  "From AI parsing to zero-AI deterministic reuse": "Zero-AI reuse",
 };
 
 // With --drafts, the unpublished studies join the published ones (after them,
